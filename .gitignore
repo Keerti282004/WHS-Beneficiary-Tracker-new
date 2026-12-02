@@ -1,0 +1,12 @@
+# Ignore Node.js dependencies
+backend/node_modules/
+
+# Ignore private credentials
+backend/.env
+
+# Ignore log files
+*.log
+
+# Ignore system files
+.DS_Store
+Thumbs.db

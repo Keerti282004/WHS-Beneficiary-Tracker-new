@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHS Beneficiary Tracker</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f6;
+    color: #263238;
+}
+
+header {
+    background: #176b52;
+    color: white;
+    padding: 20px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    font-size: 23px;
+}
+
+header p {
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.logout-btn {
+    background: white;
+    color: #176b52;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.layout {
+    display: flex;
+    min-height: calc(100vh - 75px);
+}
+
+.sidebar {
+    width: 230px;
+    background: #164d3d;
+    padding: 20px 12px;
+    flex-shrink: 0;
+}
+
+.sidebar button {
+    width: 100%;
+    display: block;
+    text-align: left;
+    padding: 13px;
+    margin-bottom: 7px;
+    border: none;
+    background: transparent;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+    background: #287c60;
+}
+
+main {
+    flex: 1;
+    padding: 25px;
+    min-width: 0;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+.page h2 {
+    color: #176b52;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #65736e;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px #00000010;
+    border-left: 4px solid #26936d;
+}
+
+.card h3 {
+    color: #64736c;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #176b52;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+.panel h3 {
+    margin-bottom: 17px;
+    color: #176b52;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 15px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field label {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccd7d2;
+    border-radius: 5px;
+    outline: none;
+    font-size: 14px;
+    background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #26936d;
+}
+
+textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.primary-btn {
+    background: #176b52;
+    color: white;
+    padding: 11px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.primary-btn:hover {
+    background: #10523e;
+}
+
+.delete-btn {
+    background: #c0392b;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 7px 10px;
+    cursor: pointer;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    min-width: 550px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #e4eae7;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #eaf4ef;
+    color: #176b52;
+}
+
+.empty {
+    color: #777;
+    padding: 18px 0;
+    text-align: center;
+}
+
+.note {
+    background: #eef7f2;
+    border-left: 4px solid #26936d;
+    padding: 12px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.checkbox-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    border: 1px solid #dce5e0;
+    padding: 13px;
+    border-radius: 5px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.checkbox-list label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.checkbox-list input {
+    width: auto;
+}
+
+.report-section {
+    margin-bottom: 25px;
+}
+
+.report-section h3 {
+    color: #176b52;
+    margin-bottom: 10px;
+}
+
+.help-text {
+    color: #68766f;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+@media(max-width: 750px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+    }
+
+    .sidebar button {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    main {
+        padding: 15px;
+    }
+}
+
+@media print {
+    header, .sidebar, .primary-btn, .delete-btn {
+        display: none !important;
+    }
+
+    .layout {
+        display: block;
+    }
+
+    main {
+        padding: 0;
+    }
+
+    .page {
+        display: none !important;
+    }
+
+    #reports {
+        display: block !important;
+    }
+
+    body {
+        background: white;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>WHS Beneficiary Tracker</h1>
+        <p>Water Harvesting Structures - Beneficiary Management System</p>
+    </div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</header>
+
+<div class="layout">
+
+<nav class="sidebar">
+    <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+    <button onclick="showPage('whs', this)">WHS Management</button>
+    <button onclick="showPage('beneficiaries', this)">Beneficiary Management</button>
+    <button onclick="showPage('activities', this)">Water Usage & Activities</button>
+    <button onclick="showPage('benefits', this)">Benefit Tracking</button>
+    <button onclick="showPage('monitoring', this)">WHS Monitoring</button>
+    <button onclick="showPage('reports', this)">Reports & Analytics</button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+
+    <h2>Dashboard</h2>
+    <p class="subtitle">Overview of existing Water Harvesting Structures and their beneficiaries.</p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total WHS</h3>
+            <p id="totalWHS">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Unique Beneficiaries</h3>
+            <p id="totalBeneficiaries">0</p>
+        </div>
+        <div class="card">
+            <h3>Water Usage Records</h3>
+            <p id="totalActivities">0</p>
+        </div>
+        <div class="card">
+            <h3>Benefit Records</h3>
+            <p id="totalBenefits">0</p>
+        </div>
+        <div class="card">
+            <h3>Functional WHS</h3>
+            <p id="functionalWHS">0</p>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>WHS-wise Beneficiary Overview</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>WHS ID</th>
+                        <th>WHS Name</th>
+                        <th>Location</th>
+                        <th>Beneficiaries</th>
+                        <th>Condition</th>
+                    </tr>
+                </thead>
+                <tbody id="dashboardWHSTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- WHS MANAGEMENT -->
+<section id="whs" class="page">
+
+    <h2>WHS Management</h2>
+    <p class="subtitle">Register and manage already constructed or rejuvenated Water Harvesting Structures.</p>
+
+    <div class="note">
+        This module records existing structures only. It does not manage construction activities.
+    </div>
+
+    <div class="panel">
+        <h3>Register Existing WHS</h3>
+
+        <form id="whsForm">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>WHS ID</label>
+                    <input id="whsId" required placeholder="Example: WHS001">
+                </div>
+
+                <div class="field">
+                    <label>WHS Name</label>
+                    <input id="whsName" required placeholder="Enter structure name">
+                </div>
+
+                <div class="field">
+                    <label>Village / Location</label>
+                    <input id="whsLocation" required placeholder="Enter village name">
+                </div>
+
+                <div class="field">
+                    <label>WHS Type</label>
+                    <select id="whsType" required>
+                        <option value="">Select type</option>
+                        <option>Farm Pond</option>
+                        <option>Check Dam</option>
+                        <option>Percolation Tank</option>
+                        <option>Water Harvesting Tank</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Storage Capacity (if known)</label>
+                    <input id="whsCapacity" placeholder="Example: 50000 litres">
+                </div>
+
+                <div class="field">
+                    <label>Current Condition</label>
+                    <select id="whsStatus" required>
+                        <option value="">Select condition</option>
+                        <option>Functional</option>
+                        <option>Partially Functional</option>
+                        <option>Non-Functional</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button class="primary-btn" type="submit">Register WHS</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Registered WHS Records</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>WHS ID</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Type</th>
+                        <th>Capacity</th>
+                        <th>Condition</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="whsTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- BENEFICIARY MANAGEMENT -->
+<section id="beneficiaries" class="page">
+
+    <h2>Beneficiary Management</h2>
+    <p class="subtitle">Register people who benefit from the existing Water Harvesting Structures.</p>
+
+    <div class="panel">
+        <h3>Register Beneficiary</h3>
+
+        <form id="beneficiaryForm">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Beneficiary ID</label>
+                    <input id="beneficiaryId" required placeholder="Example: BEN001">
+                </div>
+
+                <div class="field">
+                    <label>Beneficiary Name</label>
+                    <input id="beneficiaryName" required placeholder="Enter full name">
+                </div>
+
+                <div class="field">
+                    <label>Contact Number (optional)</label>
+                    <input
+                        id="beneficiaryPhone"
+                        type="tel"
+                        maxlength="10"
+                        minlength="10"
+                        inputmode="numeric"
+                        pattern="[6-9][0-9]{9}"
+                        placeholder="Enter 10-digit mobile number"
+                        title="Enter exactly 10 digits starting with 6, 7, 8, or 9."
+                    >
+                    <span class="help-text">
+                        Enter exactly 10 digits. The number must start with 6, 7, 8, or 9.
+                        Letters and special characters are not allowed.
+                    </span>
+                </div>
+
+                <div class="field">
+                    <label>Village / Location</label>
+                    <input id="beneficiaryLocation" required placeholder="Enter village name">
+                </div>
+
+                <div class="field full">
+                    <label>Select WHS Used by this Beneficiary</label>
+                    <div id="beneficiaryWHSOptions" class="checkbox-list">
+                        <p class="empty">Register a WHS first.</p>
+                    </div>
+                    <small class="help-text">Select one or more structures if the person uses multiple WHSs.</small>
+                </div>
+
+            </div>
+
+            <button class="primary-btn" type="submit">Register Beneficiary</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Beneficiary Records</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Beneficiary ID</th>
+                        <th>Name</th>
+                        <th>Contact Number</th>
+                        <th>Location</th>
+                        <th>Linked WHS</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="beneficiaryTable">
+                    <tr>
+                        <td colspan="6" class="empty">No beneficiary records available.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- WATER USAGE AND ACTIVITIES -->
+<section id="activities" class="page">
+
+    <h2>Water Usage & Livelihood Activities</h2>
+    <p class="subtitle">Record how beneficiaries use water from the structures.</p>
+
+    <div class="panel">
+        <h3>Add Water Usage Record</h3>
+
+        <form id="activityForm">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Record ID</label>
+                    <input id="activityId" required placeholder="Example: ACT001">
+                </div>
+
+                <div class="field">
+                    <label>Beneficiary</label>
+                    <select id="activityBeneficiary" required>
+                        <option value="">Select beneficiary</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>WHS Used</label>
+                    <select id="activityWHS" required>
+                        <option value="">Select WHS</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Water Usage / Activity</label>
+                    <select id="activityType" required>
+                        <option value="">Select activity</option>
+                        <option>Agriculture / Irrigation</option>
+                        <option>Fisheries</option>
+                        <option>Livestock</option>
+                        <option>Horticulture</option>
+                        <option>Domestic Use</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Record Date</label>
+                    <input type="date" id="activityDate" required>
+                </div>
+
+                <div class="field full">
+                    <label>Description / Remarks</label>
+                    <textarea id="activityDescription" placeholder="Describe how the water is being used"></textarea>
+                </div>
+
+            </div>
+
+            <button class="primary-btn" type="submit">Save Usage Record</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Water Usage Records</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Record ID</th>
+                        <th>Beneficiary</th>
+                        <th>WHS</th>
+                        <th>Activity</th>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="activityTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- BENEFIT TRACKING -->
+<section id="benefits" class="page">
+
+    <h2>Benefit Tracking</h2>
+    <p class="subtitle">Record non-monetary benefits received by beneficiaries through WHS usage.</p>
+
+    <div class="note">
+        This module records benefits such as improved water availability and irrigation support. No financial amounts or income calculations are collected.
+    </div>
+
+    <div class="panel">
+        <h3>Add Benefit Record</h3>
+
+        <form id="benefitForm">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Record ID</label>
+                    <input id="benefitId" required placeholder="Example: BENF001">
+                </div>
+
+                <div class="field">
+                    <label>Beneficiary</label>
+                    <select id="benefitBeneficiary" required>
+                        <option value="">Select beneficiary</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>WHS</label>
+                    <select id="benefitWHS" required>
+                        <option value="">Select WHS</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Type of Benefit</label>
+                    <select id="benefitType" required>
+                        <option value="">Select benefit</option>
+                        <option>Improved Water Availability</option>
+                        <option>Irrigation Support</option>
+                        <option>Support for Fisheries</option>
+                        <option>Livestock Water Availability</option>
+                        <option>Support for Horticulture</option>
+                        <option>Improved Livelihood Opportunity</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Date</label>
+                    <input type="date" id="benefitDate" required>
+                </div>
+
+                <div class="field full">
+                    <label>Benefit Description</label>
+                    <textarea id="benefitDescription" placeholder="Describe the benefit received"></textarea>
+                </div>
+
+            </div>
+
+            <button class="primary-btn" type="submit">Save Benefit Record</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Benefit Records</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Record ID</th>
+                        <th>Beneficiary</th>
+                        <th>WHS</th>
+                        <th>Benefit Type</th>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="benefitTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- WHS MONITORING -->
+<section id="monitoring" class="page">
+
+    <h2>WHS Status & Monitoring</h2>
+    <p class="subtitle">Monitor the current condition of existing Water Harvesting Structures.</p>
+
+    <div class="panel">
+        <h3>Add Inspection Record</h3>
+
+        <form id="monitoringForm">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Inspection ID</label>
+                    <input id="monitoringId" required placeholder="Example: INS001">
+                </div>
+
+                <div class="field">
+                    <label>Select WHS</label>
+                    <select id="monitoringWHS" required>
+                        <option value="">Select WHS</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>Inspection Date</label>
+                    <input type="date" id="monitoringDate" required>
+                </div>
+
+                <div class="field">
+                    <label>Current Condition</label>
+                    <select id="monitoringStatus" required>
+                        <option value="">Select condition</option>
+                        <option>Functional</option>
+                        <option>Partially Functional</option>
+                        <option>Non-Functional</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label>Inspection Remarks</label>
+                    <textarea id="monitoringRemarks" placeholder="Enter observations about the structure"></textarea>
+                </div>
+
+            </div>
+
+            <button class="primary-btn" type="submit">Save Inspection</button>
+        </form>
+    </div>
+
+    <div class="panel">
+        <h3>Inspection History</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Inspection ID</th>
+                        <th>WHS</th>
+                        <th>Date</th>
+                        <th>Condition</th>
+                        <th>Remarks</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="monitoringTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+
+<!-- REPORTS -->
+<section id="reports" class="page">
+
+    <h2>Reports & Analytics</h2>
+    <p class="subtitle">View beneficiary counts, water usage activities and WHS information.</p>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total WHS</h3>
+            <p id="reportWHS">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Unique Beneficiaries</h3>
+            <p id="reportBeneficiaries">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Usage Records</h3>
+            <p id="reportActivities">0</p>
+        </div>
+        <div class="card">
+            <h3>Total Benefit Records</h3>
+            <p id="reportBenefits">0</p>
+        </div>
+    </div>
+
+    <div class="panel report-section">
+        <h3>WHS-wise Beneficiary Count</h3>
+        <p class="subtitle">A beneficiary linked to multiple structures is counted once under each relevant WHS.</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>WHS ID</th>
+                        <th>WHS Name</th>
+                        <th>Location</th>
+                        <th>Number of Beneficiaries</th>
+                    </tr>
+                </thead>
+                <tbody id="whsReportTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel report-section">
+        <h3>Overall Unique Beneficiary Count</h3>
+        <div class="note">
+            A person registered under two or more WHSs is counted only once in this overall total.
+        </div>
+        <h2 id="uniqueCount">0</h2>
+        <p>Total unique people benefiting from the registered WHSs.</p>
+    </div>
+
+    <div class="panel report-section">
+        <h3>Water Usage Activity Summary</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Activity Type</th>
+                        <th>Number of Records</th>
+                    </tr>
+                </thead>
+                <tbody id="activityReportTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel report-section">
+        <h3>WHS Condition Summary</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Condition</th>
+                        <th>Number of WHSs</th>
+                    </tr>
+                </thead>
+                <tbody id="statusReportTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <button class="primary-btn" onclick="window.print()">Print Report</button>
+</section>
+
+</main>
+</div>
+
+
+<script>
+
+
+// ==========================================
+// WHS BENEFICIARY TRACKER - MYSQL CONNECTION
+// ==========================================
+
+const API = "http://localhost:3000/api";
+
+// Data loaded from MySQL
+let whsList = [];
+let beneficiaries = [];
+let activities = [];
+let benefits = [];
+let maintenance = [];
+
+
+// ==========================================
+// COMMON FUNCTIONS
+// ==========================================
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
+
+function formatDate(value) {
+    if (!value) return "-";
+    return String(value).slice(0, 10);
+}
+
+function getBeneficiaryWHSIds(beneficiary) {
+    if (Array.isArray(beneficiary.whsIds)) {
+        return beneficiary.whsIds.map(String);
+    }
+
+    if (beneficiary.whsId) {
+        return [String(beneficiary.whsId)];
+    }
+
+    return [];
+}
+
+function uniqueIdExists(list, id) {
+    return list.some(item =>
+        String(item.id).toLowerCase() === String(id).toLowerCase()
+    );
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(result.error || result.message || "Request failed");
+    }
+
+    return result;
+}
+
+function showPage(pageId, button) {
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    document.getElementById(pageId).classList.add("active");
+
+    document.querySelectorAll(".sidebar button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+function logout() {
+    if (confirm("Are you sure you want to logout?")) {
+        localStorage.removeItem("loggedInUser");
+        window.location.href = "login.html";
+    }
+}
+
+function renderRows(elementId, rows, columnCount) {
+    const tbody = document.getElementById(elementId);
+
+    if (!rows.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="${columnCount}" class="empty">
+                    No records available.
+                </td>
+            </tr>`;
+        return;
+    }
+
+    tbody.innerHTML = rows.join("");
+}
+
+function addOptions(elementId, items, placeholder, labelFunction) {
+    const select = document.getElementById(elementId);
+
+    select.innerHTML = "";
+
+    const firstOption = document.createElement("option");
+    firstOption.value = "";
+    firstOption.textContent = placeholder;
+    select.appendChild(firstOption);
+
+    items.forEach(item => {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = labelFunction(item);
+        select.appendChild(option);
+    });
+}
+
+function actionButton(key, id) {
+    return `<button class="delete-btn"
+        onclick="deleteRecord('${key}', '${encodeURIComponent(id)}')">
+        Delete
+    </button>`;
+}
+
+
+// ==========================================
+// LOAD ALL RECORDS FROM MYSQL
+// ==========================================
+
+async function loadData() {
+    const [
+        whsData,
+        beneficiaryData,
+        activityData,
+        benefitData,
+        maintenanceData
+    ] = await Promise.all([
+        apiRequest(`${API}/whs`),
+        apiRequest(`${API}/beneficiaries`),
+        apiRequest(`${API}/activities`),
+        apiRequest(`${API}/benefits`),
+        apiRequest(`${API}/maintenance`)
+    ]);
+
+    whsList = whsData;
+    beneficiaries = beneficiaryData;
+
+    // Convert database field names to the names used by the webpage
+    activities = activityData.map(a => ({
+        ...a,
+        beneficiaryId: a.beneficiaryId ?? a.beneficiary_id,
+        whsId: a.whsId ?? a.whs_id
+    }));
+
+    benefits = benefitData.map(b => ({
+        ...b,
+        beneficiaryId: b.beneficiaryId ?? b.beneficiary_id,
+        whsId: b.whsId ?? b.whs_id
+    }));
+
+    maintenance = maintenanceData.map(m => ({
+        ...m,
+        whsId: m.whsId ?? m.whs_id
+    }));
+}
+
+async function refreshAll() {
+    try {
+        await loadData();
+
+        updateDropdowns();
+        renderWHS();
+        renderBeneficiaries();
+        renderActivities();
+        renderBenefits();
+        renderMonitoring();
+        renderDashboard();
+        renderReports();
+
+    } catch (error) {
+        console.error("Loading error:", error);
+        alert("Unable to load records from MySQL. Check whether your backend server is running.\n\n" + error.message);
+    }
+}
+
+
+// ==========================================
+// DELETE RECORDS FROM MYSQL
+// ==========================================
+
+async function deleteRecord(key, encodedId) {
+    const id = decodeURIComponent(encodedId);
+
+    if (!confirm("Are you sure you want to delete this record?")) {
+        return;
+    }
+
+    const endpoints = {
+        whsList: "whs",
+        beneficiaries: "beneficiaries",
+        activities: "activities",
+        benefits: "benefits",
+        maintenance: "maintenance"
+    };
+
+    const endpoint = endpoints[key];
+
+    if (!endpoint) {
+        alert("Invalid record type.");
+        return;
+    }
+
+    try {
+        await apiRequest(`${API}/${endpoint}/${encodeURIComponent(id)}`, {
+            method: "DELETE"
+        });
+
+        await refreshAll();
+        alert("Record deleted successfully from MySQL!");
+
+    } catch (error) {
+        alert("Unable to delete record: " + error.message);
+    }
+}
+
+
+// ==========================================
+// WHS REGISTRATION
+// ==========================================
+
+document.getElementById("whsForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("whsId").value.trim();
+
+    if (uniqueIdExists(whsList, id)) {
+        alert("This WHS ID already exists.");
+        return;
+    }
+
+    const record = {
+        id: id,
+        name: document.getElementById("whsName").value.trim(),
+        location: document.getElementById("whsLocation").value.trim(),
+        type: document.getElementById("whsType").value,
+        capacity: document.getElementById("whsCapacity").value.trim(),
+        status: document.getElementById("whsStatus").value
+    };
+
+    try {
+        const result = await apiRequest(`${API}/whs`, {
+            method: "POST",
+            body: JSON.stringify(record)
+        });
+
+        this.reset();
+        await refreshAll();
+
+        alert("WHS registered successfully in MySQL!");
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+});
+
+
+// ==========================================
+// BENEFICIARY REGISTRATION
+// ==========================================
+
+document.getElementById("beneficiaryForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("beneficiaryId").value.trim();
+    const name = document.getElementById("beneficiaryName").value.trim();
+    const phone = document.getElementById("beneficiaryPhone").value.trim();
+    const location = document.getElementById("beneficiaryLocation").value.trim();
+
+    if (uniqueIdExists(beneficiaries, id)) {
+        alert("This Beneficiary ID already exists.");
+        return;
+    }
+
+    if (phone !== "" && !/^[6-9][0-9]{9}$/.test(phone)) {
+        alert("Enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.");
+        document.getElementById("beneficiaryPhone").focus();
+        return;
+    }
+
+    const whsIds = Array.from(
+        document.querySelectorAll('input[name="beneficiaryWHS"]:checked')
+    ).map(input => input.value);
+
+    if (whsIds.length === 0) {
+        alert("Please select at least one WHS.");
+        return;
+    }
+
+    const existingWHS = whsList.map(w => String(w.id));
+
+    if (whsIds.some(id => !existingWHS.includes(String(id)))) {
+        alert("Please select valid registered WHS structures.");
+        return;
+    }
+
+    const record = {
+        id,
+        name,
+        phone,
+        location,
+        whsIds
+    };
+
+    try {
+        await apiRequest(`${API}/beneficiaries`, {
+            method: "POST",
+            body: JSON.stringify(record)
+        });
+
+        this.reset();
+        await refreshAll();
+
+        alert("Beneficiary registered successfully in MySQL!");
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+});
+
+
+// ==========================================
+// WATER USAGE / ACTIVITY REGISTRATION
+// ==========================================
+
+document.getElementById("activityForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("activityId").value.trim();
+    const beneficiaryId = document.getElementById("activityBeneficiary").value;
+    const whsId = document.getElementById("activityWHS").value;
+
+    if (uniqueIdExists(activities, id)) {
+        alert("This activity record ID already exists.");
+        return;
+    }
+
+    const beneficiary = beneficiaries.find(b => String(b.id) === String(beneficiaryId));
+
+    if (!beneficiary || !getBeneficiaryWHSIds(beneficiary).includes(String(whsId))) {
+        alert("Select a WHS linked to this beneficiary.");
+        return;
+    }
+
+    const record = {
+        id,
+        beneficiaryId,
+        whsId,
+        type: document.getElementById("activityType").value,
+        date: document.getElementById("activityDate").value,
+        description: document.getElementById("activityDescription").value.trim()
+    };
+
+    try {
+        await apiRequest(`${API}/activities`, {
+            method: "POST",
+            body: JSON.stringify(record)
+        });
+
+        this.reset();
+        await refreshAll();
+
+        alert("Water usage record saved successfully in MySQL!");
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+});
+
+
+// ==========================================
+// BENEFIT REGISTRATION
+// ==========================================
+
+document.getElementById("benefitForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("benefitId").value.trim();
+    const beneficiaryId = document.getElementById("benefitBeneficiary").value;
+    const whsId = document.getElementById("benefitWHS").value;
+
+    if (uniqueIdExists(benefits, id)) {
+        alert("This benefit record ID already exists.");
+        return;
+    }
+
+    const beneficiary = beneficiaries.find(b => String(b.id) === String(beneficiaryId));
+
+    if (!beneficiary || !getBeneficiaryWHSIds(beneficiary).includes(String(whsId))) {
+        alert("Select a WHS linked to this beneficiary.");
+        return;
+    }
+
+    const record = {
+        id,
+        beneficiaryId,
+        whsId,
+        type: document.getElementById("benefitType").value,
+        date: document.getElementById("benefitDate").value,
+        description: document.getElementById("benefitDescription").value.trim()
+    };
+
+    try {
+        await apiRequest(`${API}/benefits`, {
+            method: "POST",
+            body: JSON.stringify(record)
+        });
+
+        this.reset();
+        await refreshAll();
+
+        alert("Benefit record saved successfully in MySQL!");
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+});
+
+
+// ==========================================
+// WHS INSPECTION / MONITORING
+// ==========================================
+
+document.getElementById("monitoringForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("monitoringId").value.trim();
+
+    if (uniqueIdExists(maintenance, id)) {
+        alert("This inspection ID already exists.");
+        return;
+    }
+
+    const record = {
+        id,
+        whsId: document.getElementById("monitoringWHS").value,
+        date: document.getElementById("monitoringDate").value,
+        status: document.getElementById("monitoringStatus").value,
+        remarks: document.getElementById("monitoringRemarks").value.trim()
+    };
+
+    try {
+        await apiRequest(`${API}/maintenance`, {
+            method: "POST",
+            body: JSON.stringify(record)
+        });
+
+        this.reset();
+        await refreshAll();
+
+        alert("Inspection record saved successfully in MySQL!");
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+});
+
+
+// ==========================================
+// DISPLAY WHS RECORDS
+// ==========================================
+
+function renderWHS() {
+    renderRows("whsTable", whsList.map(w => `
+        <tr>
+            <td>${escapeHTML(w.id)}</td>
+            <td>${escapeHTML(w.name)}</td>
+            <td>${escapeHTML(w.location)}</td>
+            <td>${escapeHTML(w.type)}</td>
+            <td>${escapeHTML(w.capacity || "-")}</td>
+            <td>${escapeHTML(w.status)}</td>
+            <td>${actionButton("whsList", w.id)}</td>
+        </tr>
+    `), 7);
+}
+
+
+// ==========================================
+// DISPLAY BENEFICIARY RECORDS
+// ==========================================
+
+function renderBeneficiaries() {
+    const rows = beneficiaries.map(b => {
+        const linkedIds = getBeneficiaryWHSIds(b);
+
+        const names = linkedIds.map(id => {
+            const whs = whsList.find(w => String(w.id) === String(id));
+            return whs ? whs.name : id;
+        }).join(", ");
+
+        return `
+            <tr>
+                <td>${escapeHTML(b.id)}</td>
+                <td>${escapeHTML(b.name)}</td>
+                <td>${escapeHTML(b.phone || "-")}</td>
+                <td>${escapeHTML(b.location)}</td>
+                <td>${escapeHTML(names || "-")}</td>
+                <td>${actionButton("beneficiaries", b.id)}</td>
+            </tr>
+        `;
+    });
+
+    renderRows("beneficiaryTable", rows, 6);
+}
+
+
+// ==========================================
+// BENEFICIARY WHS CHECKBOXES
+// ==========================================
+
+function renderBeneficiaryWHSOptions() {
+    const container = document.getElementById("beneficiaryWHSOptions");
+
+    if (!whsList.length) {
+        container.innerHTML = `<p class="empty">Register a WHS first.</p>`;
+        return;
+    }
+
+    container.innerHTML = whsList.map(w => `
+        <label>
+            <input type="checkbox" name="beneficiaryWHS" value="${escapeHTML(w.id)}">
+            ${escapeHTML(w.id)} - ${escapeHTML(w.name)}
+        </label>
+    `).join("");
+}
+
+
+// ==========================================
+// DISPLAY ACTIVITY RECORDS
+// ==========================================
+
+function renderActivities() {
+    const rows = activities.map(a => {
+        const beneficiary = beneficiaries.find(b =>
+            String(b.id) === String(a.beneficiaryId)
+        );
+
+        const whs = whsList.find(w =>
+            String(w.id) === String(a.whsId)
+        );
+
+        return `
+            <tr>
+                <td>${escapeHTML(a.id)}</td>
+                <td>${escapeHTML(beneficiary ? beneficiary.name : a.beneficiaryId)}</td>
+                <td>${escapeHTML(whs ? whs.name : a.whsId)}</td>
+                <td>${escapeHTML(a.type)}</td>
+                <td>${escapeHTML(formatDate(a.date))}</td>
+                <td>${escapeHTML(a.description)}</td>
+                <td>${actionButton("activities", a.id)}</td>
+            </tr>
+        `;
+    });
+
+    renderRows("activityTable", rows, 7);
+}
+
+
+// ==========================================
+// DISPLAY BENEFIT RECORDS
+// ==========================================
+
+function renderBenefits() {
+    const rows = benefits.map(b => {
+        const beneficiary = beneficiaries.find(x =>
+            String(x.id) === String(b.beneficiaryId)
+        );
+
+        const whs = whsList.find(x =>
+            String(x.id) === String(b.whsId)
+        );
+
+        return `
+            <tr>
+                <td>${escapeHTML(b.id)}</td>
+                <td>${escapeHTML(beneficiary ? beneficiary.name : b.beneficiaryId)}</td>
+                <td>${escapeHTML(whs ? whs.name : b.whsId)}</td>
+                <td>${escapeHTML(b.type)}</td>
+                <td>${escapeHTML(formatDate(b.date))}</td>
+                <td>${escapeHTML(b.description)}</td>
+                <td>${actionButton("benefits", b.id)}</td>
+            </tr>
+        `;
+    });
+
+    renderRows("benefitTable", rows, 7);
+}
+
+
+// ==========================================
+// DISPLAY INSPECTION RECORDS
+// ==========================================
+
+function renderMonitoring() {
+    const rows = maintenance.map(r => {
+        const whs = whsList.find(w =>
+            String(w.id) === String(r.whsId)
+        );
+
+        return `
+            <tr>
+                <td>${escapeHTML(r.id)}</td>
+                <td>${escapeHTML(whs ? whs.name : r.whsId)}</td>
+                <td>${escapeHTML(formatDate(r.date))}</td>
+                <td>${escapeHTML(r.status)}</td>
+                <td>${escapeHTML(r.remarks)}</td>
+                <td>${actionButton("maintenance", r.id)}</td>
+            </tr>
+        `;
+    });
+
+    renderRows("monitoringTable", rows, 6);
+}
+
+
+// ==========================================
+// DASHBOARD
+// ==========================================
+
+function renderDashboard() {
+    document.getElementById("totalWHS").textContent = whsList.length;
+    document.getElementById("totalBeneficiaries").textContent = beneficiaries.length;
+    document.getElementById("totalActivities").textContent = activities.length;
+    document.getElementById("totalBenefits").textContent = benefits.length;
+
+    document.getElementById("functionalWHS").textContent =
+        whsList.filter(w => w.status === "Functional").length;
+
+    const rows = whsList.map(w => {
+        const count = beneficiaries.filter(b =>
+            getBeneficiaryWHSIds(b).includes(String(w.id))
+        ).length;
+
+        return `
+            <tr>
+                <td>${escapeHTML(w.id)}</td>
+                <td>${escapeHTML(w.name)}</td>
+                <td>${escapeHTML(w.location)}</td>
+                <td>${count}</td>
+                <td>${escapeHTML(w.status)}</td>
+            </tr>
+        `;
+    });
+
+    renderRows("dashboardWHSTable", rows, 5);
+}
+
+
+// ==========================================
+// REPORTS AND ANALYTICS
+// ==========================================
+
+function renderReports() {
+    document.getElementById("reportWHS").textContent = whsList.length;
+    document.getElementById("reportBeneficiaries").textContent = beneficiaries.length;
+    document.getElementById("reportActivities").textContent = activities.length;
+    document.getElementById("reportBenefits").textContent = benefits.length;
+
+    // Overall unique beneficiaries
+    document.getElementById("uniqueCount").textContent =
+        new Set(beneficiaries.map(b => b.id)).size;
+
+    // WHS-wise beneficiary count
+    const whsRows = whsList.map(w => {
+        const count = beneficiaries.filter(b =>
+            getBeneficiaryWHSIds(b).includes(String(w.id))
+        ).length;
+
+        return `
+            <tr>
+                <td>${escapeHTML(w.id)}</td>
+                <td>${escapeHTML(w.name)}</td>
+                <td>${escapeHTML(w.location)}</td>
+                <td>${count}</td>
+            </tr>
+        `;
+    });
+
+    renderRows("whsReportTable", whsRows, 4);
+
+    // Activity summary
+    const activityTypes = [...new Set(activities.map(a => a.type))];
+
+    const activityRows = activityTypes.map(type => {
+        const count = activities.filter(a => a.type === type).length;
+
+        return `
+            <tr>
+                <td>${escapeHTML(type)}</td>
+                <td>${count}</td>
+            </tr>
+        `;
+    });
+
+    renderRows("activityReportTable", activityRows, 2);
+
+    // WHS condition summary
+    const statuses = [
+        "Functional",
+        "Partially Functional",
+        "Non-Functional"
+    ];
+
+    const statusRows = statuses.map(status => {
+        const count = whsList.filter(w => w.status === status).length;
+
+        return `
+            <tr>
+                <td>${escapeHTML(status)}</td>
+                <td>${count}</td>
+            </tr>
+        `;
+    });
+
+    renderRows("statusReportTable", statusRows, 2);
+}
+
+
+// ==========================================
+// UPDATE DROPDOWNS
+// ==========================================
+
+function updateDropdowns() {
+    addOptions(
+        "activityBeneficiary",
+        beneficiaries,
+        "Select beneficiary",
+        b => `${b.id} - ${b.name}`
+    );
+
+    addOptions(
+        "benefitBeneficiary",
+        beneficiaries,
+        "Select beneficiary",
+        b => `${b.id} - ${b.name}`
+    );
+
+    addOptions(
+        "activityWHS",
+        whsList,
+        "Select WHS",
+        w => `${w.id} - ${w.name}`
+    );
+
+    addOptions(
+        "benefitWHS",
+        whsList,
+        "Select WHS",
+        w => `${w.id} - ${w.name}`
+    );
+
+    addOptions(
+        "monitoringWHS",
+        whsList,
+        "Select WHS",
+        w => `${w.id} - ${w.name}`
+    );
+
+    renderBeneficiaryWHSOptions();
+}
+
+
+// ==========================================
+// INITIAL LOAD
+// ==========================================
+
+refreshAll();
+
+</script>
+
+</body>
+</html>
